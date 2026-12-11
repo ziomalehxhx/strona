@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jakub Nowak — Projektowanie i kodowanie interfejsów</title>
+
+  <!-- Szwajcarska typografia: Inter (czysty grotesk) + IBM Plex Mono (indeksy, czas, metryki) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Helvetica Neue', 'Arial', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#F4F3EF',
+            ink: '#141413',
+            muted: '#666560',
+            rule: '#D6D4CC',
+            cobalt: '#1A38F5',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       SUROWE ZASADY SZWAJCARSKIEJ SIATKI (ZERO ZAOKRĄGLEŃ, ZERO CIENI)
+       ========================================================================== */
+    * {
+      border-radius: 0px !important;
+      box-shadow: none !important;
+    }
+
+    html {
+      background-color: #F4F3EF;
+      color: #141413;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: #F4F3EF;
+      color: #141413;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Podkreślenie linków i aktywnych elementów */
+    .editorial-link {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .editorial-link:hover {
+      color: #1A38F5;
+    }
+
+    /* Wiersz indeksu projektów */
+    .project-row {
+      transition: background-color 0.12s ease;
+    }
+
+    .project-row:hover {
+      background-color: rgba(20, 20, 19, 0.03);
+    }
+
+    .project-row.is-open {
+      background-color: #ECEAE3;
+    }
+
+    /* Płynne rozwijanie szczegółów projektu */
+    .project-details {
+      display: none;
+    }
+
+    .project-details.is-visible {
+      display: block;
+    }
+
+    /* Zaznaczenie tekstu w kolorze kobaltu */
+    ::selection {
+      background-color: #1A38F5;
+      color: #F4F3EF;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cobalt selection:text-paper">
+
+  <!-- ========================================================================
+       GÓRNA BELKA REJESTROWA (1PX LINIA, CZAS LOKALNY, STATUS)
+       ======================================================================== -->
+  <header class="border-b border-rule sticky top-0 z-20 bg-paper">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-8 h-12 flex items-center justify-between text-xs font-mono">
+      <div class="flex items-center gap-4 sm:gap-6">
+        <a href="#" class="font-semibold tracking-tight text-ink uppercase">
+          J. NOWAK — ARCHIWUM PRAC
+        </a>
+        <span class="hidden md:inline text-muted">
+          INDEKS: 2022—2026
+        </span>
+      </div>
+
+      <div class="flex items-center gap-4 sm:gap-6">
+        <!-- Zegar odświeżany na żywo dla strefy Europe/Warsaw -->
+        <div class="text-muted tabular-nums" aria-label="Czas lokalny w Katowicach">
+          <span>KTW / WAW</span>
+          <span id="localClock" class="text-ink font-medium ml-1">--:--:--</span>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-2 text-ink">
+          <span class="inline-block w-2 h-2 bg-cobalt"></span>
+          <span>DOSTĘPNY: Q1/Q2</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       GŁÓWNA ASYMETRYCZNA SIATKA INDEKSOWA (LEWA: BIO & STAŁE / PRAWA: PROJEKTY)
+       ======================================================================== -->
+  <main class="max-w-[1360px] w-full mx-auto px-4 sm:px-8 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 border-x border-rule min-h-[calc(100vh-6rem)]">
+
+      <!-- ====================================================================
+           LEWA KOLUMNA (4/12): BIO, KONTAKT, NARZĘDZIA
+           ==================================================================== -->
+      <aside class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-rule p-5 sm:p-8 flex flex-col justify-between gap-10">
+        
+        <div class="space-y-8">
+          <!-- Nagłówek i konkretne bio bez marketingowego żargonu -->
+          <div class="space-y-4">
+            <p class="font-mono text-xs text-muted uppercase tracking-wider">
+              00 // PROFIL
+            </p>
+            <h1 class="text-2xl sm:text-[28px] font-semibold leading-[1.18] tracking-tight text-ink">
+              Jakub Nowak.<br>
+              Projektuję interfejsy i piszę kod frontendowy.
+            </h1>
+            <p class="text-sm leading-relaxed text-ink/90">
+              Buduję lekkie strony internetowe, narzędzia przeglądarkowe i panele robocze. Skupiam się na czytelnej hierarchii informacji, niskiej wadze dokumentu i kodzie, który łatwo utrzymać po latach.
+            </p>
+            <p class="text-sm leading-relaxed text-muted">
+              Pracuję bezpośrednio z założycielami, redakcjami i małymi zespołami technicznymi. Bez pośredników i zbędnych warstw abstrakcji.
+            </p>
+          </div>
+
+          <!-- Linia podziału -->
+          <div class="border-t border-rule pt-6 space-y-3">
+            <p class="font-mono text-xs text-muted uppercase tracking-wider">
+              KONTAKT BEZPOŚREDNI
+            </p>
+
+            <!-- Wiersz z adresem e-mail i przyciskiem kopiowania -->
+            <div class="border border-rule bg-[#ECEAE3] p-3 flex items-center justify-between gap-2">
+              <span id="emailText" class="font-mono text-xs sm:text-[13px] text-ink select-all truncate">
+                kontakt@jakubnowak.pl
+              </span>
+              <button
+                id="copyEmailBtn"
+                type="button"
+                class="font-mono text-xs px-2.5 py-1 border border-ink bg-paper text-ink hover:bg-ink hover:text-paper transition-colors shrink-0 cursor-pointer"
+              >
+                Kopiuj
+              </button>
+            </div>
+
+            <!-- Linki zewnętrzne w surowej formie listy -->
+            <ul class="font-mono text-xs space-y-2 pt-2">
+              <li class="flex justify-between items-center border-b border-rule pb-1.5">
+                <span class="text-muted">KOD ŹRÓDŁOWY</span>
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="editorial-link text-ink">
+                  github.com/jnowak-dev ↗
+                </a>
+              </li>
+              <li class="flex justify-between items-center border-b border-rule pb-1.5">
+                <span class="text-muted">NOTATKI / LOG</span>
+                <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="editorial-link text-ink">
+                  @jnowak_ui ↗
+                </a>
+              </li>
+              <li class="flex justify-between items-center pb-1">
+                <span class="text-muted">LOKALIZACJA</span>
+                <span class="text-ink">Katowice, Polska (CET)</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Indeks narzędzi w formie zwartej listy tekstowej -->
+        <div class="border-t border-rule pt-6 space-y-3">
+          <p class="font-mono text-xs text-muted uppercase tracking-wider">
+            NARZĘDZIA I ŚRODOWISKO
+          </p>
+          <div class="font-mono text-xs leading-relaxed text-ink space-y-1.5">
+            <p>
+              <span class="text-muted">Języki:</span> HTML5, CSS3, JavaScript (ES2024), TypeScript, SQL
+            </p>
+            <p>
+              <span class="text-muted">Biblioteki:</span> React, Next.js, Tailwind CSS, Eleventy (11ty)
+            </p>
+            <p>
+              <span class="text-muted">Warsztat:</span> Figma, Git, Linux CLI, Vite, Cloudflare Pages
+            </p>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- ====================================================================
+           PRAWA KOLUMNA (8/12): INDEKS PROJEKTÓW Z FILTROWANIEM I PODGLĄDEM
+           ==================================================================== -->
+      <section class="lg:col-span-8 flex flex-col" aria-label="Indeks wybranych projektów">
+        
+        <!-- Pasek nagłówka sekcji i filtrów -->
+        <div class="p-5 sm:p-8 border-b border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="font-mono text-xs text-muted uppercase tracking-wider">
+              01 // INDEKS REALIZACJI (<span id="projectCount">04</span>)
+            </p>
+            <p class="text-xs text-muted mt-1">
+              Kliknij dowolny wiersz, aby rozwinąć dokumentację projektu.
+            </p>
+          </div>
+
+          <!-- Filtry kategorii (surowe przyciski tekstowe 1px) -->
+          <div id="filterBar" class="flex flex-wrap items-center gap-1.5 font-mono text-xs" role="group" aria-label="Filtruj projekty po typie">
+            <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 border border-ink bg-ink text-paper cursor-pointer">
+              Wszystkie
+            </button>
+            <button type="button" data-filter="Web" class="filter-btn px-3 py-1.5 border border-rule bg-paper text-ink hover:border-ink cursor-pointer">
+              Web
+            </button>
+            <button type="button" data-filter="Narzędzia" class="filter-btn px-3 py-1.5 border border-rule bg-paper text-ink hover:border-ink cursor-pointer">
+              Narzędzia
+            </button>
+            <button type="button" data-filter="Eksperymenty" class="filter-btn px-3 py-1.5 border border-rule bg-paper text-ink hover:border-ink cursor-pointer">
+              Eksperymenty
+            </button>
+          </div>
+        </div>
+
+        <!-- Nagłówki kolumn tabeli indeksowej (widoczne od tabletów wzwyż) -->
+        <div class="hidden md:grid grid-cols-12 px-8 py-2.5 border-b border-rule font-mono text-[11px] uppercase tracking-wider text-muted bg-[#ECEAE3]/60">
+          <div class="col-span-1">NR</div>
+          <div class="col-span-5">TYTUŁ PROJEKTU</div>
+          <div class="col-span-4">ZAKRES PRAC</div>
+          <div class="col-span-2 text-right">ROK / TYP</div>
+        </div>
+
+        <!-- Kontener wierszy projektów (renderowany przez JS dla czystej kontroli stanu) -->
+        <div id="projectsIndex" class="divide-y divide-rule flex-1">
+          <!-- Wiersze zostaną wstrzyknięte przez skrypt poniżej -->
+        </div>
+
+        <!-- Stopka techniczna prawej kolumny -->
+        <div class="p-5 sm:px-8 py-4 border-t border-rule font-mono text-[11px] text-muted flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span>WAGA DOKUMENTU: &lt; 24 KB (BEZ ZBĘDNYCH ZALEŻNOŚCI)</span>
+          <span>OSTATNIA AKTUALIZACJA: GRUDZIEŃ 2026</span>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       DOLNA STOPKA STRONY
+       ======================================================================== -->
+  <footer class="border-t border-rule bg-paper">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-8 h-12 flex items-center justify-between font-mono text-[11px] text-muted">
+      <span>© 2026 JAKUB NOWAK</span>
+      <span>ZŁOŻONO RĘCZNIE W HTML / CSS / JS</span>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       LOGIKA INTERAKCJI (ZEGAR, FILTROWANIE, ROZWIJANIE INDEKSU, KOPIOWANIE)
+       ======================================================================== -->
+  <script>
+    // ------------------------------------------------------------------------
+    // 1. DANE PROJEKTÓW (AUTENTYCZNE OPISY PROBLEMU, ROZWIĄZANIA I LINKI)
+    // ------------------------------------------------------------------------
+    const projectsData = [
+      {
+        id: "01",
+        title: "Katalog Architektury Powojennej",
+        scope: "Architektura informacji, Frontend, Wyszukiwarka",
+        year: "2026",
+        type: "Web",
+        problem: "Fundacja dysponowała bazą ponad 1400 obiektów modernistycznych w formie niespójnych arkuszy kalkulacyjnych i skanów. Dotychczasowa strona ładowała się ponad 5 sekund na telefonach i uniemożliwiała filtrowanie po dzielnicy czy architekcie.",
+        solution: "Zaprojektowałem indeks tabelaryczny z natychmiastowym filtrowaniem po stronie klienta oraz statycznym generowaniem podstron dla każdego budynku. Zrezygnowaliśmy z ciężkich map na rzecz precyzyjnych współrzędnych i lekkich rzutów SVG.",
+        metrics: "Czas pierwszego renderowania: 0.4s • 100/100 Lighthouse",
+        stack: ["Eleventy", "Vanilla JS", "CSS Grid", "Pagefind"],
+        liveUrl: "https://example.com/architektura-indeks",
+        repoUrl: "https://github.com/jnowak-dev/modernizm-indeks"
+      },
+      {
+        id: "02",
+        title: "Kalkulator Marży i Kosztów Druku",
+        scope: "Projekt interfejsu, Logika obliczeń, Eksport PDF",
+        year: "2025",
+        type: "Narzędzia",
+        problem: "Mała drukarnia offsetowa wyceniała zlecenia ręcznie w przestarzałym skoroszycie, co prowadziło do pomyłek przy przeliczaniu gramatury papieru, spadu i nakładu na arkusz B1.",
+        solution: "Stworzyłem jednowidokowe narzędzie przeglądarkowe działające również offline. Handlowiec wpisuje parametry publikacji, a aplikacja na żywo wylicza zużycie papieru, koszt farby oraz generuje gotową specyfikację techniczną do druku.",
+        metrics: "Skrócenie czasu wyceny z 15 min do 45 sekund",
+        stack: ["TypeScript", "React", "Tailwind CSS", "LocalStorage"],
+        liveUrl: "https://example.com/kalkulator-druku",
+        repoUrl: "https://github.com/jnowak-dev/offset-calc"
+      },
+      {
+        id: "03",
+        title: "Siatka Modularna — Generator CSS",
+        scope: "Narzędzie open-source, Dokumentacja",
+        year: "2025",
+        type: "Eksperymenty",
+        problem: "Większość generatorów układów CSS produkuje nadmiarowy kod oparty na sztywnych pikselach, który źle skaluje się między wąskim ekranem telefonu a monitorem 27 cali.",
+        solution: "Napisałem prosty edytor wizualny oparty na jednostkach proporcjonalnych i funkcji clamp(). Pozwala ustawić liczbę kolumn, rytm bazowy oraz eksportuje czyste zmienne CSS gotowe do wklejenia do projektu.",
+        metrics: "420+ gwiazdek na GitHubie • Zero zależności zewnętrznych",
+        stack: ["HTML5", "CSS Custom Properties", "JavaScript ES2024"],
+        liveUrl: "https://example.com/modular-grid",
+        repoUrl: "https://github.com/jnowak-dev/modular-grid-css"
+      },
+      {
+        id: "04",
+        title: "Magazyn Rzemiosła i Formy „Rytm”",
+        scope: "Skład cyfrowy, System typograficzny, CMS",
+        year: "2024",
+        type: "Web",
+        problem: "Niezależne półrocznik o wzornictwie przemysłowym potrzebował wydania internetowego, które zachowa dyscyplinę papierowego składu, nie męcząc wzroku przy długich esejach na ekranie smartfona.",
+        solution: "Opracowałem system dwukolumnowy z przypisami bocznymi na desktopie, które na urządzeniach mobilnych płynnie przechodzą w rozwijane wstawki w tekście. Całość oparta na lekkim edytorze Markdown.",
+        metrics: "Średni czas czytania artykułu: 7 min 40 sek.",
+        stack: ["Next.js", "MDX", "TypeScript", "CSS"],
+        liveUrl: "https://example.com/magazyn-rytm",
+        repoUrl: "https://github.com/jnowak-dev/rytm-editorial"
+      }
+    ];
+
+    // ------------------------------------------------------------------------
+    // 2. ZEGAR LOKALNY W CZASIE RZECZYWISTYM (WARSZAWA / KATOWICE)
+    // ------------------------------------------------------------------------
+    function updateLocalClock() {
+      const clockEl = document.getElementById('localClock');
+      if (!clockEl) return;
+
+      try {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('pl-PL', {
+          timeZone: 'Europe/Warsaw',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+        clockEl.textContent = formatter.format(now);
+      } catch (e) {
+        const fallback = new Date();
+        clockEl.textContent = fallback.toTimeString().slice(0, 8);
+      }
+    }
+
+    updateLocalClock();
+    setInterval(updateLocalClock, 1000);
+
+    // ------------------------------------------------------------------------
+    // 3. RENDEROWANIE INDEKSU PROJEKTÓW I OBSŁUGA ROZWIJANIA SZCZEGÓŁÓW
+    // ------------------------------------------------------------------------
+    const projectsIndexEl = document.getElementById('projectsIndex');
+    const projectCountEl = document.getElementById('projectCount');
+    let activeFilter = 'all';
+    let openProjectId = '01'; // Domyślnie pierwszy wpis rozwinięty jako przykład
+
+    function renderProjects() {
+      const filtered = activeFilter === 'all'
+        ? projectsData
+        : projectsData.filter(p => p.type === activeFilter);
+
+      // Aktualizacja licznika w formacie dwucyfrowym (np. 04)
+      projectCountEl.textContent = String(filtered.length).padStart(2, '0');
+      projectsIndexEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        projectsIndexEl.innerHTML = `
+          <div class="p-8 font-mono text-xs text-muted">
+            Brak projektów w wybranej kategorii.
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(project => {
+        const isOpen = project.id === openProjectId;
+
+        const article = document.createElement('article');
+        article.className = `project-row ${isOpen ? 'is-open' : ''}`;
+
+        article.innerHTML = `
+          <!-- Nagłówek wiersza (klikalny na całej szerokości) -->
+          <button
+            type="button"
+            class="w-full text-left px-5 sm:px-8 py-5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-baseline cursor-pointer focus:outline-none"
+            aria-expanded="${isOpen}"
+            data-toggle-id="${project.id}"
+          >
+            <!-- Numer indeksowy -->
+            <div class="md:col-span-1 font-mono text-xs ${isOpen ? 'text-cobalt font-semibold' : 'text-muted'}">
+              ${project.id}
+            </div>
+
+            <!-- Tytuł projektu -->
+            <div class="md:col-span-5 flex items-baseline justify-between md:justify-start gap-2">
+              <h2 class="text-base sm:text-[17px] font-semibold tracking-tight text-ink">
+                ${project.title}
+              </h2>
+              <span class="md:hidden font-mono text-xs text-muted">
+                ${isOpen ? '−' : '+'}
+              </span>
+            </div>
+
+            <!-- Zakres prac -->
+            <div class="md:col-span-4 text-xs sm:text-[13px] text-muted">
+              ${project.scope}
+            </div>
+
+            <!-- Rok, typ oraz wskaźnik rozwinięcia -->
+            <div class="md:col-span-2 flex items-center justify-between md:justify-end gap-3 font-mono text-xs pt-1 md:pt-0">
+              <span class="text-muted">${project.year} / ${project.type}</span>
+              <span class="hidden md:inline-block w-4 text-right font-semibold ${isOpen ? 'text-cobalt' : 'text-ink'}">
+                ${isOpen ? '−' : '+'}
+              </span>
+            </div>
+          </button>
+
+          <!-- Rozwijana dokumentacja projektu -->
+          <div class="project-details ${isOpen ? 'is-visible' : ''} px-5 sm:px-8 pb-7 pt-1">
+            <div class="md:grid md:grid-cols-12 md:gap-4">
+              <div class="hidden md:block md:col-span-1"></div>
+              <div class="md:col-span-11 border-t border-rule pt-5 space-y-5">
+                
+                <!-- Dwie kolumny: Problem i Rozwiązanie -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm leading-relaxed">
+                  <div class="space-y-1.5">
+                    <div class="font-mono text-[11px] uppercase tracking-wider text-muted">
+                      KONTEKST / PROBLEM
+                    </div>
+                    <p class="text-ink/90 text-[13px] sm:text-sm">
+                      ${project.problem}
+                    </p>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <div class="font-mono text-[11px] uppercase tracking-wider text-muted">
+                      WDROŻONE ROZWIĄZANIE
+                    </div>
+                    <p class="text-ink/90 text-[13px] sm:text-sm">
+                      ${project.solution}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Metryka, technologie i linki -->
+                <div class="border-t border-rule pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-xs">
+                  <div class="space-y-1">
+                    <div class="text-ink font-medium">${project.metrics}</div>
+                    <div class="text-muted">Stack: ${project.stack.join(' · ')}</div>
+                  </div>
+
+                  <div class="flex items-center gap-5 shrink-0">
+                    <a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" class="editorial-link font-medium text-cobalt">
+                      Wersja live ↗
+                    </a>
+                    <a href="${project.repoUrl}" target="_blank" rel="noopener noreferrer" class="editorial-link text-ink">
+                      Repozytorium ↗
+                    </a>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        `;
+
+        projectsIndexEl.appendChild(article);
+      });
+
+      // Podpięcie zdarzeń kliknięcia do nowo wyrenderowanych wierszy
+      document.querySelectorAll('[data-toggle-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const clickedId = btn.getAttribute('data-toggle-id');
+          openProjectId = (openProjectId === clickedId) ? null : clickedId;
+          renderProjects();
+        });
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. FILTROWANIE PROJEKTÓW PO TYPIE
+    // ------------------------------------------------------------------------
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter');
+
+        // Aktualizacja stanu wizualnego przycisków filtrów
+        filterButtons.forEach(b => {
+          const isCurrent = b === btn;
+          b.className = isCurrent
+            ? 'filter-btn px-3 py-1.5 border border-ink bg-ink text-paper cursor-pointer'
+            : 'filter-btn px-3 py-1.5 border border-rule bg-paper text-ink hover:border-ink cursor-pointer';
+        });
+
+        // Jeśli aktualnie otwarty projekt nie należy do nowego filtra, zamknij go
+        const stillVisible = projectsData.some(p => p.id === openProjectId && (activeFilter === 'all' || p.type === activeFilter));
+        if (!stillVisible) {
+          openProjectId = null;
+        }
+
+        renderProjects();
+      });
+    });
+
+    // Inicjalne renderowanie listy
+    renderProjects();
+
+    // ------------------------------------------------------------------------
+    // 5. KOPIOWANIE ADRESU E-MAIL Z KOMUNIKATEM "SKOPIOWANO"
+    // ------------------------------------------------------------------------
+    const copyEmailBtn = document.getElementById('copyEmailBtn');
+    const emailText = document.getElementById('emailText');
+    let copyTimeout = null;
+
+    copyEmailBtn.addEventListener('click', () => {
+      const address = emailText.textContent.trim();
+
+      // Niezawodna metoda kopiowania działająca także w środowiskach iframe i na mobile
+      const helper = document.createElement('textarea');
+      helper.value = address;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.left = '-9999px';
+      document.body.appendChild(helper);
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        // Fallback cichy w razie blokady schowka
+      }
+
+      document.body.removeChild(helper);
+
+      // Zmiana etykiety przycisku na "Skopiowano" z kobaltowym akcentem
+      copyEmailBtn.textContent = 'Skopiowano';
+      copyEmailBtn.classList.remove('bg-paper', 'text-ink', 'border-ink');
+      copyEmailBtn.classList.add('bg-cobalt', 'text-paper', 'border-cobalt');
+
+      clearTimeout(copyTimeout);
+      copyTimeout = setTimeout(() => {
+        copyEmailBtn.textContent = 'Kopiuj';
+        copyEmailBtn.classList.remove('bg-cobalt', 'text-paper', 'border-cobalt');
+        copyEmailBtn.classList.add('bg-paper', 'text-ink', 'border-ink');
+      }, 2200);
+    });
+  </script>
+</body>
+</html>
